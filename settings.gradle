@@ -1,3 +1,4 @@
 rootProject.name = 'ftc-project'
 
 include "lib"
+include "server"
