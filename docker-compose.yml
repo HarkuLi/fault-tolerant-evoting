@@ -1,0 +1,11 @@
+services:
+  dev:
+    build:
+      context: .
+    init: true
+    volumes:
+      - .:/app
+    working_dir: /app
+    entrypoint:
+      - sleep
+      - infinity
