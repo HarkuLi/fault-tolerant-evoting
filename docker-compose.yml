@@ -2,6 +2,7 @@ services:
   dev:
     build:
       context: .
+      target: dev
     init: true
     volumes:
       - .:/app

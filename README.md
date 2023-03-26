@@ -2,23 +2,58 @@
 
 Project of [NYCU Fault Tolerant Computing course at 111 spring semester](https://timetable.nycu.edu.tw/?r=main/crsoutline&Acy=111&Sem=2&CrsNo=535510&lang=zh-tw).
 
-## Dev Environment
-
-### Prerequisite
+## Prerequisite
 
 1.  [GNU Make](https://www.gnu.org/software/make/)
 2.  [Docker](https://www.docker.com/)
 3.  [Docker Compose](https://docs.docker.com/compose/install/)
 
+## Run Server
+
+1.  Build server image:
+
+    ```bash
+    $ make prod.server.image
+    ```
+
+2.  Run the server:
+
+    ```bash
+    $ make prod.server.up
+    ```
+
+3.  The gRPC server will listen at localhost:8080.
+4.  You can stop the server by:
+
+    ```bash
+    $ make prod.server.up
+    ```
+
+## Run Client
+
+1.  Build client image:
+
+    ```bash
+    $ make prod.client.image
+    ```
+
+2.  Run the client:
+
+    ```bash
+    $ make prod.client.run
+    ```
+
+## Dev Environment
+
 ### Get Started
 
-1.  Start services.
+1.  Start services:
 
     ```bash
     $ make up
     ```
 
-2.  Enter the shell.
+2.  Enter the shell:
 
     ```bash
     $ make sh

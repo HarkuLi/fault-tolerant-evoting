@@ -20,3 +20,7 @@ dependencies {
 
 	implementation project(':lib')
 }
+
+bootJar {
+	archiveName = "${archiveBaseName.get()}.${archiveExtension.get()}"
+}

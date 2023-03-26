@@ -24,3 +24,7 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+bootJar {
+	archiveName = "${archiveBaseName.get()}.${archiveExtension.get()}"
+}
