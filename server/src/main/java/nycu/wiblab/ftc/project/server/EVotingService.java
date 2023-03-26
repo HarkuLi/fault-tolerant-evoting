@@ -9,11 +9,9 @@ import static nycu.wiblab.ftc.project.lib.eVotingGrpc.eVotingImplBase;
 
 @GrpcService
 public class EVotingService extends eVotingImplBase {
-
     @Override
     public void preAuth(VoterName request, StreamObserver<Challenge> responseObserver) {
         responseObserver.onNext(Challenge.newBuilder().setValue(request.getNameBytes()).build());
         responseObserver.onCompleted();
     }
-
 }

@@ -5,9 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class EVotingServerApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(EVotingServerApplication.class, args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication.run(EVotingServerApplication.class, args);
+    }
 }
