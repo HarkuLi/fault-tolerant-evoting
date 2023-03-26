@@ -5,9 +5,13 @@ services:
     init: true
     volumes:
       - .:/app
+      - gradle:/root/.gradle
     working_dir: /app
     ports:
       - 8080:8080
     entrypoint:
       - sleep
       - infinity
+
+volumes:
+  gradle:
