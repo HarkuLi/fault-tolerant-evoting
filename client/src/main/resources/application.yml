@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: ftc-project-client
+
+grpc:
+  client:
+    eVoting:
+      address: 'static://localhost:8080'
+      negotiationType: plaintext
