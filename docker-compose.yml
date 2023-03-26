@@ -8,8 +8,12 @@ services:
       - .:/app
       - gradle:/root/.gradle
     working_dir: /app
+    environment:
+      LISTEN_PORT: ${SERVER_PORT}
+      SERVER_IP: ${CLIENT_SERVER_IP}
+      SERVER_PORT: ${CLIENT_SERVER_PORT}
     ports:
-      - 8080:8080
+      - ${SERVER_PORT}:${SERVER_PORT}
     entrypoint:
       - sleep
       - infinity

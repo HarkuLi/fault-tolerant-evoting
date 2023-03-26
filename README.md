@@ -10,50 +10,82 @@ Project of [NYCU Fault Tolerant Computing course at 111 spring semester](https:/
 
 ## Run Server
 
-1.  Build server image:
+1.  Create `.env` file:
+
+    ```bash
+    $ make .env
+    ```
+
+2.  Set [values in .env File](#values-in-env-file).
+3.  Build server image:
 
     ```bash
     $ make prod.server.image
     ```
 
-2.  Run the server:
+4.  Run the server:
 
     ```bash
     $ make prod.server.up
     ```
 
-3.  The gRPC server will listen at localhost:8080.
-4.  You can stop the server by:
+5.  The gRPC server will listen at localhost:8080.
+6.  You can stop the server by:
 
     ```bash
-    $ make prod.server.up
+    $ make prod.server.down
     ```
 
 ## Run Client
 
-1.  Build client image:
+1.  Create `.env` file:
+
+    ```bash
+    $ make .env
+    ```
+
+2.  Set [values in .env File](#values-in-env-file).
+3.  Build client image:
 
     ```bash
     $ make prod.client.image
     ```
 
-2.  Run the client:
+4.  Run the client:
 
     ```bash
     $ make prod.client.run
     ```
 
+## Values in .env File
+
+### For Server
+
+*   **SERVER_PORT**: The host port which the server will listen on.
+
+### For Client
+
+*   **CLIENT_SERVER_IP**: The IP address where gRPC server is being hosted at.
+*   **CLIENT_SERVER_PORT**: The port which gRPC server is listening on.
+
 ## Dev Environment
 
 ### Get Started
 
-1.  Start services:
+1.  Create `.env` file:
+
+    ```bash
+    $ make .env
+    ```
+
+2.  Set [values in .env File](#values-in-env-file).
+3.  Start services:
 
     ```bash
     $ make up
     ```
 
-2.  Enter the shell:
+4.  Enter the shell:
 
     ```bash
     $ make sh

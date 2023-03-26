@@ -5,5 +5,5 @@ spring:
 grpc:
   client:
     eVoting:
-      address: 'static://localhost:8080'
+      address: "static://${SERVER_IP}:${SERVER_PORT}"
       negotiationType: plaintext

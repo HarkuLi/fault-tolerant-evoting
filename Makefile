@@ -52,3 +52,6 @@ client.run: client.build
 .PHONY: sh
 sh:
 	docker compose exec dev sh
+
+.env: .env.example
+	cp $< $@

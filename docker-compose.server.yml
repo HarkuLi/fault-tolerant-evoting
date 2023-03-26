@@ -4,5 +4,7 @@ services:
       context: .
       target: server
     init: true
+    environment:
+      LISTEN_PORT: ${SERVER_PORT}
     ports:
-      - 8080:8080
+      - ${SERVER_PORT}:${SERVER_PORT}

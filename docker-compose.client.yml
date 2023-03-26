@@ -4,3 +4,6 @@ services:
       context: .
       target: client
     init: true
+    environment:
+      SERVER_IP: ${CLIENT_SERVER_IP}
+      SERVER_PORT: ${CLIENT_SERVER_PORT}

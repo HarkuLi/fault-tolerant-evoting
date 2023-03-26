@@ -21,10 +21,6 @@ dependencies {
 	implementation project(':lib')
 }
 
-tasks.named('test') {
-	useJUnitPlatform()
-}
-
 bootJar {
 	archiveName = "${archiveBaseName.get()}.${archiveExtension.get()}"
 }
