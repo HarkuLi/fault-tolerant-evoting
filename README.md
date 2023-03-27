@@ -29,7 +29,7 @@ Project of [NYCU Fault Tolerant Computing course at 111 spring semester](https:/
     $ make prod.server.up
     ```
 
-5.  The gRPC server will listen at localhost:8080.
+5.  The gRPC server will listen on port `SERVER_PORT` of your host.
 6.  You can stop the server by:
 
     ```bash
