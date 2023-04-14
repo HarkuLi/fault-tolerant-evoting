@@ -102,3 +102,5 @@ See [Makefile](./Makefile) for available scripts.
 *   [Spring Boot](https://spring.io/projects/spring-boot)
 *   [Structuring and Building a Software Component with Gradle](https://docs.gradle.org/current/userguide/multi_project_builds.html)
 *   [yidongnan/grpc-spring-boot-starter](https://github.com/yidongnan/grpc-spring-boot-starter)
+*   [A Guide to JPA with Spring](https://www.baeldung.com/the-persistence-layer-with-spring-and-jpa)
+*   [Database Migrations with Flyway](https://www.baeldung.com/database-migrations-with-flyway)

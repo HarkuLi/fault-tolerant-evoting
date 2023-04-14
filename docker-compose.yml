@@ -12,11 +12,31 @@ services:
       LISTEN_PORT: ${SERVER_PORT}
       SERVER_IP: ${CLIENT_SERVER_IP}
       SERVER_PORT: ${CLIENT_SERVER_PORT}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
     ports:
       - ${SERVER_PORT}:${SERVER_PORT}
     entrypoint:
       - sleep
       - infinity
+  mysql:
+    image: mysql/mysql-server:8.0
+    ports:
+      - 3306:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: ${DB_DATABASE}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-p${DB_PASSWORD}"]
+      retries: 3
+      timeout: 5s
 
 volumes:
   gradle:
+  mysql:
