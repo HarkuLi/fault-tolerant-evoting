@@ -13,6 +13,10 @@ prod.server.up:
 prod.server.down:
 	${COMPOSE_SERVER} down
 
+.PHONY: prod.admin.run
+prod.admin.run: prod.server.up
+	${COMPOSE_SERVER} exec server evoting-admin
+
 .PHONY: prod.client.image
 prod.client.image:
 	${COMPOSE_CLIENT} build
@@ -40,6 +44,14 @@ server.build:
 .PHONY: server.run
 server.run: server.build
 	docker compose exec dev java -jar ./server/build/libs/server.jar
+
+.PHONY: admin.build
+admin.build:
+	docker compose exec dev ./gradlew --info :admin:build
+
+.PHONY: admin.run
+admin.run: admin.build
+	docker compose exec dev java -jar ./admin/build/libs/admin.jar
 
 .PHONY: client.build
 client.build:

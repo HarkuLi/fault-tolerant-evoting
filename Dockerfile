@@ -26,6 +26,10 @@ FROM base AS server
 
 COPY --from=build /app/server/build/libs/server.jar .
 
+COPY --from=build /app/admin/build/libs/admin.jar .
+COPY docker/server/evoting-admin /usr/bin/
+RUN chmod +x /usr/bin/evoting-admin
+
 ENTRYPOINT ["java", "-jar", "./server.jar"]
 
 # ======================================================================================================================
