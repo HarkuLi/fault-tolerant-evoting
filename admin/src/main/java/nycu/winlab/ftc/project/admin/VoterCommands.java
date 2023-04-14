@@ -34,4 +34,16 @@ public class VoterCommands {
 
         return "Register voter with name `" + name + "` successfully.";
     }
+
+    @ShellMethod(value = "Unregister a voter with specific name.")
+    public String unregisterVoter(@ShellOption(value = { "-n" }, help = "name") String name) {
+        try {
+            voterService.unregister(name);
+        } catch (VoterService.NonExistentNameException e) {
+            return "Failed to unregister the voter.\n"
+                + "Reason: " + e.getMessage();
+        }
+
+        return "Unregister voter with name `" + name + "` successfully.";
+    }
 }
