@@ -76,4 +76,46 @@ public class EVotingService extends eVotingImplBase {
             return false;
         }
     }
+
+    @Override
+    public void castVote(Vote request, StreamObserver<Status> responseObserver) {
+        int statusCode = castVoteWithoutException(request);
+
+        responseObserver.onNext(Status.newBuilder().setCode(statusCode).build());
+        responseObserver.onCompleted();
+    }
+
+    private int castVoteWithoutException(Vote vote) {
+        var optionalVoter = voterService.findByValidToken(
+            vote.getToken().getValue().toByteArray()
+        );
+        if (optionalVoter.isEmpty()) {
+            return 1;
+        }
+        var voter = optionalVoter.get();
+
+        var optionalElection = electionService.findOngoing(vote.getElectionName());
+        if (optionalElection.isEmpty()) {
+            return 2;
+        }
+        var election = optionalElection.get();
+
+        if (!election.hasGroup(voter.getGroup())) {
+            return 3;
+        }
+
+        var optionalChoice = election.findChoice(vote.getChoiceName());
+        if (optionalChoice.isEmpty()) {
+            return 5;
+        }
+        var choice = optionalChoice.get();
+
+        if (electionService.hasCast(voter, election)) {
+            return 4;
+        }
+
+        electionService.castVote(voter, choice);
+
+        return 0;
+    }
 }

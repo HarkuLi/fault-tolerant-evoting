@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Getter
@@ -38,14 +39,16 @@ public class Election {
     @OneToMany(
         mappedBy = "election",
         cascade = {CascadeType.PERSIST, CascadeType.REMOVE},
-        orphanRemoval = true
+        orphanRemoval = true,
+        fetch = FetchType.EAGER
     )
     private Set<Group> groups = new LinkedHashSet<>();
 
     @OneToMany(
         mappedBy = "election",
         cascade = {CascadeType.PERSIST, CascadeType.REMOVE},
-        orphanRemoval = true
+        orphanRemoval = true,
+        fetch = FetchType.EAGER
     )
     private Set<Choice> choices = new LinkedHashSet<>();
 
@@ -65,5 +68,15 @@ public class Election {
             choice.setElection(this);
             choices.add(choice);
         }
+    }
+
+    public boolean hasGroup(String groupName) {
+        return getGroups().stream().anyMatch(group -> group.getName().equals(groupName));
+    }
+
+    public Optional<Choice> findChoice(String choiceName) {
+        return getChoices().stream()
+            .filter(ele -> ele.getName().equals(choiceName))
+            .findFirst();
     }
 }

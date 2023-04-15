@@ -41,7 +41,8 @@ public class Choice {
     @OneToMany(
         mappedBy = "choice",
         cascade = {CascadeType.PERSIST, CascadeType.REMOVE},
-        orphanRemoval = true
+        orphanRemoval = true,
+        fetch = FetchType.EAGER
     )
     private Set<Vote> votes = new LinkedHashSet<>();
 

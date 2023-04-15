@@ -14,6 +14,7 @@ public interface VoterRepository extends JpaRepository<Voter, Long> {
     boolean existsByName(@NonNull String name);
     Optional<Voter> findByName(String name);
     boolean existsByAuthTokenAndAuthedAtAfter(String authToken, Instant authedAt);
+    Optional<Voter> findByAuthTokenAndAuthedAtAfter(String authToken, Instant authedAt);
 
     @Transactional
     @Modifying

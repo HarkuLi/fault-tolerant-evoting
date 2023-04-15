@@ -67,8 +67,23 @@ public class VoterService {
 
     public boolean isValidToken(byte[] token) {
         return voterRepository.existsByAuthTokenAndAuthedAtAfter(
-            new String(token, StandardCharsets.UTF_8),
-            Instant.now().minus(1, ChronoUnit.HOURS)
+            toString(token),
+            earliestValidTokenTime()
+        );
+    }
+
+    private String toString(byte[] token) {
+        return new String(token, StandardCharsets.UTF_8);
+    }
+
+    private Instant earliestValidTokenTime() {
+        return Instant.now().minus(1, ChronoUnit.HOURS);
+    }
+
+    public Optional<Voter> findByValidToken(byte[] token) {
+        return voterRepository.findByAuthTokenAndAuthedAtAfter(
+            toString(token),
+            earliestValidTokenTime()
         );
     }
 }
