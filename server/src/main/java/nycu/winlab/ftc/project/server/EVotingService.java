@@ -118,4 +118,39 @@ public class EVotingService extends eVotingImplBase {
 
         return 0;
     }
+
+    @Override
+    public void getResult(ElectionName request, StreamObserver<ElectionResult> responseObserver) {
+        var optionalElection = electionService.findByName(request.getName());
+        if (optionalElection.isEmpty()) {
+            respondFailedGetResult(responseObserver, 1);
+            return;
+        }
+        var election = optionalElection.get();
+
+        if (election.isOngoing()) {
+            respondFailedGetResult(responseObserver, 2);
+            return;
+        }
+
+        ElectionResult.Builder resultBuilder = ElectionResult.newBuilder().setStatus(0);
+        for (var choice : election.getChoices()) {
+            VoteCount voteCount = VoteCount.newBuilder()
+                .setChoiceName(choice.getName())
+                .setCount(choice.getVotes().size())
+                .build();
+            resultBuilder.addCounts(voteCount);
+        }
+
+        responseObserver.onNext(resultBuilder.build());
+        responseObserver.onCompleted();
+    }
+
+    private void respondFailedGetResult(
+        StreamObserver<ElectionResult> responseObserver,
+        int statusCode
+    ) {
+        responseObserver.onNext(ElectionResult.newBuilder().setStatus(statusCode).build());
+        responseObserver.onCompleted();
+    }
 }

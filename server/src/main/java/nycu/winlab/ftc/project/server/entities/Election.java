@@ -79,4 +79,8 @@ public class Election {
             .filter(ele -> ele.getName().equals(choiceName))
             .findFirst();
     }
+
+    public boolean isOngoing() {
+        return endAt.isAfter(Instant.now());
+    }
 }

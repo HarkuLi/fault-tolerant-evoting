@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface ElectionRepository extends JpaRepository<Election, Long> {
     Optional<Election> findByNameAndEndAtAfter(String name, Instant endAt);
+    Optional<Election> findByName(String name);
 }

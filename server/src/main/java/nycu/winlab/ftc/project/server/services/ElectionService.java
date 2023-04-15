@@ -57,4 +57,8 @@ public class ElectionService {
 
         voteRepository.save(vote);
     }
+
+    public Optional<Election> findByName(String name) {
+        return electionRepository.findByName(name);
+    }
 }
