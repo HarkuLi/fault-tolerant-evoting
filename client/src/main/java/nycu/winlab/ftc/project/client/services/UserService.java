@@ -81,6 +81,21 @@ public class UserService {
         }
     }
 
+    public void refreshToken() {
+        if (!user.isSignedIn()) {
+            throw new RuntimeException("You can only refresh user token after signing in.");
+        }
+
+        try {
+            signIn(user.getName(), user.getSecretKey());
+        } catch (Exception e) {
+            throw new RuntimeException(
+                "Failed to refresh user token.\n"
+                + "Reason:" + e.getMessage()
+            );
+        }
+    }
+
     public static class InvalidChallengeException extends RuntimeException {
         public InvalidChallengeException() {
             super("Failed to retrieve a valid challenge from server.");

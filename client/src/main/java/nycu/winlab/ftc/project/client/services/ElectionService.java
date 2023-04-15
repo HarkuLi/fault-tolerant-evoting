@@ -1,0 +1,57 @@
+package nycu.winlab.ftc.project.client.services;
+
+import com.google.protobuf.ByteString;
+import com.google.protobuf.Timestamp;
+import net.devh.boot.grpc.client.inject.GrpcClient;
+import nycu.winlab.ftc.project.client.models.User;
+import nycu.winlab.ftc.project.lib.AuthToken;
+import nycu.winlab.ftc.project.lib.Election;
+import nycu.winlab.ftc.project.lib.Status;
+import nycu.winlab.ftc.project.lib.eVotingGrpc;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Arrays;
+
+@Service
+public class ElectionService {
+    private final User user;
+
+    @GrpcClient("eVoting")
+    private eVotingGrpc.eVotingBlockingStub eVotingStub;
+
+    @Autowired
+    public ElectionService(User user) {
+        this.user = user;
+    }
+
+    public void create(
+        String name,
+        String[] groups,
+        String[] choices,
+        Long endAt
+    ) throws CreateElectionException {
+        Election election = Election.newBuilder()
+            .setName(name)
+            .addAllGroups(Arrays.asList(groups))
+            .addAllChoices(Arrays.asList(choices))
+            .setEndDate(Timestamp.newBuilder().setSeconds(endAt).build())
+            .setToken(AuthToken.newBuilder().setValue(ByteString.copyFrom(user.getToken())))
+            .build();
+
+        Status status = eVotingStub.createElection(election);
+        if (status.getCode() != 0) {
+            throw new CreateElectionException(status);
+        }
+    }
+
+    public static class CreateElectionException extends Exception {
+        public CreateElectionException(Status status) {
+            super(switch (status.getCode()) {
+                case 1 -> "Invalid authentication token.";
+                case 2 -> "Missing groups or choices specification (at least one group and one choice should be listed for the election).";
+                default -> "Unknown error.";
+            });
+        }
+    }
+}
