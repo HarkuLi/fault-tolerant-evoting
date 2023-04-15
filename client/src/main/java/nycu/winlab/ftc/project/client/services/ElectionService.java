@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.List;
 
 @Service
 public class ElectionService {
@@ -73,6 +74,27 @@ public class ElectionService {
                 case 3 -> "The voter's group is not allowed in the election.";
                 case 4 -> "A previous vote has been cast.";
                 case 5 -> "Invalid choice.";
+                default -> "Unknown error.";
+            });
+        }
+    }
+
+    public List<VoteCount> getResult(String name) throws GetResultException {
+        ElectionName electionName = ElectionName.newBuilder().setName(name).build();
+
+        ElectionResult result = eVotingStub.getResult(electionName);
+        if (result.getStatus() != 0) {
+            throw new GetResultException(result);
+        }
+
+        return result.getCountsList();
+    }
+
+    public static class GetResultException extends Exception {
+        public GetResultException(ElectionResult result) {
+            super(switch (result.getStatus()) {
+                case 1 -> "Non-existent election.";
+                case 2 -> "The election is still ongoing. Election result is not available yet.";
                 default -> "Unknown error.";
             });
         }

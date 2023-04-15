@@ -3,12 +3,15 @@ package nycu.winlab.ftc.project.client;
 import nycu.winlab.ftc.project.client.models.User;
 import nycu.winlab.ftc.project.client.services.ElectionService;
 import nycu.winlab.ftc.project.client.services.UserService;
+import nycu.winlab.ftc.project.lib.VoteCount;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.shell.Availability;
 import org.springframework.shell.standard.ShellComponent;
 import org.springframework.shell.standard.ShellMethod;
 import org.springframework.shell.standard.ShellMethodAvailability;
 import org.springframework.shell.standard.ShellOption;
+
+import java.util.List;
 
 @ShellComponent
 public class ElectionCommands {
@@ -65,5 +68,28 @@ public class ElectionCommands {
         return user.isSignedIn()
             ? Availability.available()
             : Availability.unavailable("you haven't signed in");
+    }
+
+    @ShellMethod("Get result of a finished election.")
+    public String getElectionResult(
+        @ShellOption(value = { "-n" }, help = "name of the election") String name
+    ) {
+        try {
+            List<VoteCount> voteCounts = electionService.getResult(name);
+
+            StringBuilder result = new StringBuilder("Here's result of election `")
+                .append(name)
+                .append("`.\n");
+
+            for (VoteCount voteCount : voteCounts) {
+                result.append("`").append(voteCount.getChoiceName()).append("`: ")
+                    .append(voteCount.getCount()).append("\n");
+            }
+
+            return result.toString();
+        } catch (ElectionService.GetResultException e) {
+            return "Failed to get result of the election.\n"
+                + "Reason: " + e.getMessage();
+        }
     }
 }
