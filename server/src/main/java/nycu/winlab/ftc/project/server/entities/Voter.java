@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -34,4 +35,19 @@ public class Voter {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private Instant updatedAt;
+
+    @Lob
+    @Column(name = "challenge")
+    private byte[] challenge;
+
+    @Column(name = "auth_token", unique = true)
+    private String authToken;
+
+    @Column(name = "authed_at")
+    private Instant authedAt;
+
+    public void renewAuthToken() {
+        authToken = UUID.randomUUID().toString();
+        authedAt = Instant.now();
+    }
 }

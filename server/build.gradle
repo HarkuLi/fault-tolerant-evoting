@@ -23,6 +23,8 @@ dependencies {
 	runtimeOnly 'com.mysql:mysql-connector-j'
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
+	implementation "com.goterl:lazysodium-java:5.1.4"
+	implementation "net.java.dev.jna:jna:5.13.0"
 
 	implementation project(':lib')
 }
