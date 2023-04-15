@@ -43,6 +43,24 @@ public class ElectionCommands {
         }
     }
 
+    @ShellMethod("Create a vote.")
+    @ShellMethodAvailability("isSignedIn")
+    public String castVote(
+        @ShellOption(value = { "-e" }, help = "name of the election") String election,
+        @ShellOption(value = { "-c" }, help = "choice for the election") String choice
+    ) {
+        userService.refreshToken();
+
+        try {
+            electionService.castVote(election, choice);
+
+            return "Cast vote successfully.";
+        } catch (ElectionService.CastVoteException e) {
+            return "Failed to cast the vote.\n"
+                + "Reason: " + e.getMessage();
+        }
+    }
+
     public Availability isSignedIn() {
         return user.isSignedIn()
             ? Availability.available()

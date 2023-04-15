@@ -4,10 +4,7 @@ import com.google.protobuf.ByteString;
 import com.google.protobuf.Timestamp;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import nycu.winlab.ftc.project.client.models.User;
-import nycu.winlab.ftc.project.lib.AuthToken;
-import nycu.winlab.ftc.project.lib.Election;
-import nycu.winlab.ftc.project.lib.Status;
-import nycu.winlab.ftc.project.lib.eVotingGrpc;
+import nycu.winlab.ftc.project.lib.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -50,6 +47,32 @@ public class ElectionService {
             super(switch (status.getCode()) {
                 case 1 -> "Invalid authentication token.";
                 case 2 -> "Missing groups or choices specification (at least one group and one choice should be listed for the election).";
+                default -> "Unknown error.";
+            });
+        }
+    }
+
+    public void castVote(String electionName, String choiceName) throws CastVoteException {
+        Vote vote = Vote.newBuilder()
+            .setElectionName(electionName)
+            .setChoiceName(choiceName)
+            .setToken(AuthToken.newBuilder().setValue(ByteString.copyFrom(user.getToken())))
+            .build();
+
+        Status status = eVotingStub.castVote(vote);
+        if (status.getCode() != 0) {
+            throw new CastVoteException(status);
+        }
+    }
+
+    public static class CastVoteException extends Exception {
+        public CastVoteException(Status status) {
+            super(switch (status.getCode()) {
+                case 1 -> "Invalid authentication token.";
+                case 2 -> "Invalid election name.";
+                case 3 -> "The voter's group is not allowed in the election.";
+                case 4 -> "A previous vote has been cast.";
+                case 5 -> "Invalid choice.";
                 default -> "Unknown error.";
             });
         }
