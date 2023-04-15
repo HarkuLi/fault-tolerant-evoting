@@ -3,22 +3,24 @@ package nycu.winlab.ftc.project.server;
 import com.google.protobuf.ByteString;
 import io.grpc.stub.StreamObserver;
 import net.devh.boot.grpc.server.service.GrpcService;
-import nycu.winlab.ftc.project.lib.AuthRequest;
-import nycu.winlab.ftc.project.lib.AuthToken;
-import nycu.winlab.ftc.project.lib.Challenge;
-import nycu.winlab.ftc.project.lib.VoterName;
+import nycu.winlab.ftc.project.lib.*;
+import nycu.winlab.ftc.project.server.services.ElectionService;
 import nycu.winlab.ftc.project.server.services.VoterService;
 import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.Instant;
 
 import static nycu.winlab.ftc.project.lib.eVotingGrpc.eVotingImplBase;
 
 @GrpcService
 public class EVotingService extends eVotingImplBase {
     private final VoterService voterService;
+    private final ElectionService electionService;
 
     @Autowired
-    public EVotingService(VoterService voterService) {
+    public EVotingService(VoterService voterService, ElectionService electionService) {
         this.voterService = voterService;
+        this.electionService = electionService;
     }
 
     @Override
@@ -40,5 +42,38 @@ public class EVotingService extends eVotingImplBase {
 
         responseObserver.onNext(AuthToken.newBuilder().setValue(ByteString.copyFrom(token)).build());
         responseObserver.onCompleted();
+    }
+
+    @Override
+    public void createElection(Election request, StreamObserver<Status> responseObserver) {
+        int statusCode;
+
+        if (!voterService.isValidToken(request.getToken().getValue().toByteArray())) {
+            statusCode = 1;
+        } else if (request.getGroupsList().isEmpty() || request.getChoicesList().isEmpty()) {
+            statusCode = 2;
+        } else if (!createElectionWithoutException(request)) {
+            statusCode = 3;
+        } else {
+            statusCode = 0;
+        }
+
+        responseObserver.onNext(Status.newBuilder().setCode(statusCode).build());
+        responseObserver.onCompleted();
+    }
+
+    private boolean createElectionWithoutException(Election election) {
+        try {
+            electionService.create(
+                election.getName(),
+                Instant.ofEpochSecond(election.getEndDate().getSeconds()),
+                election.getGroupsList(),
+                election.getChoicesList()
+            );
+
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 @Service
@@ -50,7 +52,7 @@ public class VoterService {
         return voter.getAuthToken().getBytes(StandardCharsets.UTF_8);
     }
 
-    boolean verifySignature(Voter voter, byte[] signature) {
+    private boolean verifySignature(Voter voter, byte[] signature) {
         byte[] challenge = voter.getChallenge();
         if (challenge.length == 0) {
             return false;
@@ -60,6 +62,13 @@ public class VoterService {
             lazySodium.encodeToString(signature),
             lazySodium.str(challenge),
             Key.fromBase64String(voter.getPublicKey())
+        );
+    }
+
+    public boolean isValidToken(byte[] token) {
+        return voterRepository.existsByAuthTokenAndAuthedAtAfter(
+            new String(token, StandardCharsets.UTF_8),
+            Instant.now().minus(1, ChronoUnit.HOURS)
         );
     }
 }

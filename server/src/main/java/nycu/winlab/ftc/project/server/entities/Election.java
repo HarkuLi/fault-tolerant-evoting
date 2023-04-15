@@ -8,6 +8,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 
 @Getter
@@ -24,7 +25,7 @@ public class Election {
     private String name;
 
     @Column(name = "end_at", nullable = false)
-    private Instant end_at;
+    private Instant endAt;
 
     @CreationTimestamp
     @Column(name = "created_at")
@@ -47,4 +48,22 @@ public class Election {
         orphanRemoval = true
     )
     private Set<Choice> choices = new LinkedHashSet<>();
+
+    public void addGroups(List<String> names) {
+        for (String name : names) {
+            Group group = new Group();
+            group.setName(name);
+            group.setElection(this);
+            groups.add(group);
+        }
+    }
+
+    public void addChoices(List<String> names) {
+        for (String name : names) {
+            Choice choice = new Choice();
+            choice.setName(name);
+            choice.setElection(this);
+            choices.add(choice);
+        }
+    }
 }
