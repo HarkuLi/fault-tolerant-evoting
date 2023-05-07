@@ -2,6 +2,7 @@ package nycu.winlab.ftc.project.server;
 
 import com.google.protobuf.ByteString;
 import io.grpc.stub.StreamObserver;
+import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.server.service.GrpcService;
 import nycu.winlab.ftc.project.lib.*;
 import nycu.winlab.ftc.project.server.services.ElectionService;
@@ -12,6 +13,7 @@ import java.time.Instant;
 
 import static nycu.winlab.ftc.project.lib.eVotingGrpc.eVotingImplBase;
 
+@Slf4j
 @GrpcService
 public class EVotingService extends eVotingImplBase {
     private final VoterService voterService;
@@ -25,6 +27,8 @@ public class EVotingService extends eVotingImplBase {
 
     @Override
     public void preAuth(VoterName request, StreamObserver<Challenge> responseObserver) {
+        log.info("RPC `preAuth` is invoked.");
+
         Challenge challenge = Challenge.newBuilder()
             .setValue(ByteString.copyFrom(voterService.challenge(request.getName())))
             .build();
@@ -35,6 +39,8 @@ public class EVotingService extends eVotingImplBase {
 
     @Override
     public void auth(AuthRequest request, StreamObserver<AuthToken> responseObserver) {
+        log.info("RPC `auth` is invoked.");
+
         byte[] token = voterService.auth(
             request.getName().getName(),
             request.getResponse().getValue().toByteArray()
@@ -46,6 +52,8 @@ public class EVotingService extends eVotingImplBase {
 
     @Override
     public void createElection(Election request, StreamObserver<Status> responseObserver) {
+        log.info("RPC `createElection` is invoked.");
+
         int statusCode;
 
         if (!voterService.isValidToken(request.getToken().getValue().toByteArray())) {
@@ -79,6 +87,8 @@ public class EVotingService extends eVotingImplBase {
 
     @Override
     public void castVote(Vote request, StreamObserver<Status> responseObserver) {
+        log.info("RPC `castVote` is invoked.");
+
         int statusCode = castVoteWithoutException(request);
 
         responseObserver.onNext(Status.newBuilder().setCode(statusCode).build());
@@ -121,6 +131,8 @@ public class EVotingService extends eVotingImplBase {
 
     @Override
     public void getResult(ElectionName request, StreamObserver<ElectionResult> responseObserver) {
+        log.info("RPC `getResult` is invoked.");
+
         var optionalElection = electionService.findByName(request.getName());
         if (optionalElection.isEmpty()) {
             respondFailedGetResult(responseObserver, 1);

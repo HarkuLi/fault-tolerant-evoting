@@ -51,3 +51,25 @@ ENTRYPOINT ["java", "-jar", "./client.jar"]
 FROM base AS dev
 
 RUN apk add gcompat
+
+# ======================================================================================================================
+# Load Balancer
+# ======================================================================================================================
+
+FROM nginx:1.23-alpine AS load-balancer
+
+COPY docker/load-balancer/templates/ /etc/nginx/templates/
+
+# ======================================================================================================================
+# MySQL Shell
+# ======================================================================================================================
+
+FROM mysql/mysql-server:8.0 AS mysql-shell
+
+RUN microdnf install gettext
+
+COPY docker/mysql/shell/entrypoint /entrypoint
+COPY docker/mysql/shell/scripts/ /scripts/
+RUN chmod +x /entrypoint && chmod +x /scripts/*
+
+ENTRYPOINT ["/entrypoint"]

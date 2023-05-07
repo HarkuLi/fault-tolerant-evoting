@@ -2,6 +2,10 @@
 
 Project of [NYCU Fault Tolerant Computing course at 111 spring semester](https://timetable.nycu.edu.tw/?r=main/crsoutline&Acy=111&Sem=2&CrsNo=535510&lang=zh-tw).
 
+## System Architecture
+
+![system architecture](assets/ftc_project_system_architecture.png)
+
 ## Prerequisite
 
 1.  [GNU Make](https://www.gnu.org/software/make/)
@@ -272,10 +276,18 @@ OPTIONS
     $ make up
     ```
 
-4.  Enter the shell:
+4.  Enter shells:
+
+    Server/Admin:
 
     ```bash
-    $ make sh
+    $ make server.sh
+    ```
+
+    Client:
+
+    ```bash
+    $ make client.sh
     ```
 
 ### Handy Scripts
@@ -291,3 +303,4 @@ See [Makefile](./Makefile) for available scripts.
 *   [yidongnan/grpc-spring-boot-starter](https://github.com/yidongnan/grpc-spring-boot-starter)
 *   [A Guide to JPA with Spring](https://www.baeldung.com/the-persistence-layer-with-spring-and-jpa)
 *   [Database Migrations with Flyway](https://www.baeldung.com/database-migrations-with-flyway)
+*   [Docker Compose Setup for InnoDB Cluster](https://dev.mysql.com/blog-archive/docker-compose-setup-for-innodb-cluster)

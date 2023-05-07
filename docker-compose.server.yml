@@ -1,30 +1,86 @@
+x-server:
+  &server
+  image: winlab/ftc-project-server
+  init: true
+  environment:
+    LISTEN_PORT: ${SERVER_PORT}
+    DB_HOST: mysql-router
+    DB_PORT: 6446
+    DB_DATABASE: ${DB_DATABASE}
+    DB_USERNAME: ${DB_USERNAME}
+    DB_PASSWORD: ${DB_PASSWORD}
+  depends_on:
+    mysql-router:
+      condition: service_healthy
+
+x-mysql-server:
+  &mysql-server
+  image: mysql/mysql-server:8.0
+  environment:
+    MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    MYSQL_ROOT_HOST: "%"
+    MYSQL_DATABASE: ${DB_DATABASE}
+  restart: unless-stopped
+
 services:
-  server:
+  primary:
+    <<: *server
     build:
       context: .
       target: server
+  backup:
+    <<: *server
+  load-balancer:
+    image: winlab/ftc-project-load-balancer
+    build:
+      context: .
+      target: load-balancer
     init: true
     environment:
-      LISTEN_PORT: ${SERVER_PORT}
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE}
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
+      PRIMARY_DOMAIN: primary
+      PRIMARY_PORT: ${SERVER_PORT}
+      BACKUP_DOMAIN: backup
+      BACKUP_PORT: ${SERVER_PORT}
     ports:
-      - ${SERVER_PORT}:${SERVER_PORT}
-  mysql:
-    image: mysql/mysql-server:8.0
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
-      MYSQL_ROOT_HOST: "%"
-      MYSQL_DATABASE: ${DB_DATABASE}
-    volumes:
-      - mysql:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-p${DB_PASSWORD}"]
-      retries: 3
-      timeout: 5s
+      - ${SERVER_PORT}:80
+    restart: unless-stopped
+    depends_on:
+      - primary
+      - backup
 
-volumes:
-  mysql:
+  mysql-server-1:
+    <<: *mysql-server
+    command: ["mysqld", "--server_id=1", "--binlog_transaction_dependency_tracking=WRITESET", "--enforce_gtid_consistency=ON", "--gtid_mode=ON"]
+  mysql-server-2:
+    <<: *mysql-server
+    command: ["mysqld", "--server_id=2", "--binlog_transaction_dependency_tracking=WRITESET", "--enforce_gtid_consistency=ON", "--gtid_mode=ON"]
+  mysql-server-3:
+    <<: *mysql-server
+    command: ["mysqld", "--server_id=3", "--binlog_transaction_dependency_tracking=WRITESET", "--enforce_gtid_consistency=ON", "--gtid_mode=ON"]
+  mysql-shell:
+    build:
+      context: .
+      target: mysql-shell
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      mysql-server-1:
+        condition: service_healthy
+      mysql-server-2:
+        condition: service_healthy
+      mysql-server-3:
+        condition: service_healthy
+  mysql-router:
+    image: mysql/mysql-router:8.0
+    environment:
+      MYSQL_HOST: mysql-server-1
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_INNODB_CLUSTER_MEMBERS: 3
+    restart: unless-stopped
+    depends_on:
+      mysql-shell:
+        condition: service_completed_successfully
+    deploy:
+      replicas: 2

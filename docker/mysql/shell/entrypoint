@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+for f in /scripts/*; do cat $f | envsubst "$(env | sed -e 's/=.*//' -e 's/^/\$/g')" > "$f.tmp"; mv "$f.tmp" "$f"; done
+
+mysqlsh root@mysql-server-1:3306 --password="${DB_PASSWORD}" -f /scripts/setup-cluster.js
+
+exit 0

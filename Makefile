@@ -15,7 +15,7 @@ prod.server.down:
 
 .PHONY: prod.admin.run
 prod.admin.run: prod.server.up
-	${COMPOSE_SERVER} exec server evoting-admin
+	${COMPOSE_SERVER} exec primary evoting-admin
 
 .PHONY: prod.client.image
 prod.client.image:
@@ -39,31 +39,35 @@ images:
 
 .PHONY: server.build
 server.build:
-	docker compose exec dev ./gradlew --info :server:build
+	docker compose exec server ./gradlew --info :server:build
 
 .PHONY: server.run
 server.run: server.build
-	docker compose exec dev java -jar ./server/build/libs/server.jar
+	docker compose exec server java -jar ./server/build/libs/server.jar
+
+.PHONY: server.sh
+server.sh:
+	docker compose exec server sh
 
 .PHONY: admin.build
 admin.build:
-	docker compose exec dev ./gradlew --info :admin:build
+	docker compose exec server ./gradlew --info :admin:build
 
 .PHONY: admin.run
 admin.run: admin.build
-	docker compose exec dev java -jar ./admin/build/libs/admin.jar
+	docker compose exec server java -jar ./admin/build/libs/admin.jar
 
 .PHONY: client.build
 client.build:
-	docker compose exec dev ./gradlew --info :client:build
+	docker compose exec client ./gradlew --info :client:build
 
 .PHONY: client.run
 client.run: client.build
-	docker compose exec dev java -jar ./client/build/libs/client.jar
+	docker compose exec client java -jar ./client/build/libs/client.jar
 
-.PHONY: sh
-sh:
-	docker compose exec dev sh
+.PHONY: client.sh
+client.sh:
+	docker compose exec client sh
 
 .env: .env.example
 	cp $< $@
