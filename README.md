@@ -1,6 +1,8 @@
-# FTC Project
+# Fault Tolerant e-Voting
 
-Project of [NYCU Fault Tolerant Computing course at 111 spring semester](https://timetable.nycu.edu.tw/?r=main/crsoutline&Acy=111&Sem=2&CrsNo=535510&lang=zh-tw).
+e-voting system with fault tolerant architecture.
+
+This repository is migrated from my private repository with some files removed.
 
 ## System Architecture
 
